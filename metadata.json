@@ -1,0 +1,6 @@
+{
+  "name": "Apex Vault",
+  "description": "Offline-first encrypted password manager, TOTP/HOTP authenticator, and developer secrets vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

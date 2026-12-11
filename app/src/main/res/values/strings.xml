@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Apex Vault</string>
+    <string name="autofill_service_label">Apex Vault Autofill</string>
+    <string name="autofill_unlock_prompt">Unlock Apex Vault to fill credentials</string>
+    <string name="biometric_prompt_title">Unlock Apex Vault</string>
+    <string name="biometric_prompt_subtitle">Authenticate with hardware-backed biometrics</string>
+    <string name="biometric_prompt_negative">Use Master Password</string>
+</resources>

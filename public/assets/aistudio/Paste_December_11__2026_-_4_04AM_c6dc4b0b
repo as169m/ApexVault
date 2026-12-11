@@ -1,0 +1,3358 @@
+# Apex Vault – Advanced Password Manager, Authenticator & Developer Secrets Vault
+
+## 1. Role and project objective
+
+Act as a Principal Android Software Architect, Senior Kotlin Developer, Cryptography Engineer, Cybersecurity Architect, Identity and Authentication Specialist, Database Architect and Professional UI/UX Designer.
+
+Design and develop a complete, production-ready native Android application named **Apex Vault – Password Manager & Authenticator**.
+
+Combine useful capabilities inspired by:
+
+- Bitwarden
+- KeePass
+- KeePassDX
+- 1Password
+- Aegis Authenticator
+- Google Authenticator
+- Microsoft Authenticator
+- Proton Pass
+- Developer secrets management systems
+
+The application must securely store, organize, generate, retrieve and manage personal credentials, professional credentials, authentication secrets, confidential documents and software development secrets.
+
+The application must prioritize:
+
+- Offline-first functionality
+- Local encrypted storage
+- Privacy by design
+- Security by default
+- Independent application operation
+- No mandatory cloud account
+- No advertisements
+- No mandatory subscriptions
+- Encrypted portable backups
+- Android Autofill integration
+- Secure integration with the Apex application ecosystem
+
+Security must always take priority over convenience.
+
+Do not describe the application as production-secure until its cryptographic architecture, authentication controls, storage implementation and integration boundaries have been independently reviewed and tested.
+
+## 2. Technology stack
+
+Use:
+
+- Kotlin
+- Native Android
+- Jetpack Compose
+- Material Design 3
+- Clean Architecture
+- MVVM
+- Hilt
+- Room SQLite
+- Maintained Android-compatible encrypted SQLite implementation
+- Jetpack DataStore for non-sensitive preferences
+- Kotlin Coroutines
+- Kotlin Flow
+- Kotlin Serialization
+- Navigation Compose
+- Android Keystore
+- Android BiometricPrompt
+- Android Autofill Framework
+- Credential Manager provider APIs where supported
+- AES-256-GCM authenticated encryption
+- Argon2id password-based key derivation
+- SecureRandom
+- Maintained cryptographic libraries
+- ML Kit on-device barcode scanning or compatible offline QR scanner
+- CameraX for QR scanning
+- Storage Access Framework
+- Android PdfRenderer
+- Coil with restricted caching for confidential images
+- WorkManager
+- JUnit
+- MockK
+- Turbine
+- Android instrumentation testing
+- Compose UI testing
+- Gradle Kotlin DSL
+- Gradle Version Catalog
+
+Platform requirements:
+
+- Minimum Android: Android 10, API 29
+- Compile SDK: Latest stable compatible SDK
+- Target SDK: Current Google Play-compatible SDK
+- Initial physical device: OnePlus Nord CE 2
+- Development environment: Windows and Android Studio
+- Proposed package: space.apexvision.vault
+
+Select mutually compatible stable dependencies.
+
+Evaluate cryptographic dependencies for maintenance, licensing, implementation quality and Android compatibility.
+
+Do not implement custom cryptographic primitives.
+
+## 3. Apex Core SDK integration
+
+Inspect the existing Apex Core SDK repository and published artifacts.
+
+Reuse compatible modules for:
+
+- Common utilities
+- Result handling
+- Design system
+- Themes
+- Authentication interfaces
+- Biometric integration
+- Cryptographic utilities
+- Secure storage interfaces
+- File access
+- Notifications
+- Background tasks
+- Backup infrastructure
+- Logging
+- Secure IPC
+- Application registry
+- Capability authorization
+- Diagnostics
+
+However, Apex Vault must maintain its own:
+
+- Vault encryption keys
+- Key derivation configuration
+- Authentication lifecycle
+- Encrypted database
+- Vault session
+- Credential ownership
+- Access authorization
+- Secret release policies
+- Security audit history
+
+Do not automatically trust a generic SDK security implementation without review.
+
+Do not share Apex Vault's master encryption key with other Apex applications.
+
+Apex Vault must remain functional even when Apex Core Lab, Apex Launcher, Apex Automate, Apex DevKit and Apex Control Center are not installed.
+
+## 4. Core security architecture
+
+Design a layered key hierarchy.
+
+Suggested architecture:
+
+    Master Password
+          ↓
+    Argon2id Key Derivation
+          ↓
+    Key Encryption Key
+          ↓
+    Authenticated Vault Key Unwrapping
+          ↓
+    Random Vault Encryption Key
+          ↓
+    Encrypted Database and Records
+
+Use a separately generated cryptographically secure random vault key.
+
+The master password must not be used directly as the database encryption key.
+
+Use independently derived or generated keys for:
+
+- Database encryption
+- Record encryption where required
+- Document encryption
+- Backup encryption
+- Optional biometric key wrapping
+- Integrity and authentication purposes where required by the selected design
+
+Use domain separation when deriving subkeys.
+
+Document:
+
+- Key generation
+- Key derivation
+- Key wrapping
+- Key storage
+- Key rotation
+- Key destruction
+- Key recovery
+- Key invalidation
+- Encryption format versioning
+
+Never store the master password in plaintext.
+
+Never embed encryption keys inside application source code.
+
+Never use a fixed nonce or initialization vector.
+
+Never use unauthenticated encryption for confidential vault content.
+
+## 5. Master password setup
+
+During first launch, require the user to create a strong master password or passphrase.
+
+Provide:
+
+- Master password field
+- Confirm master password
+- Password visibility toggle
+- Password strength evaluation
+- Passphrase recommendations
+- Recovery explanation
+- Optional password hint stored only under an explicitly documented privacy policy
+- Security configuration review
+
+Encourage long, memorable passphrases.
+
+Allow long passwords, spaces and Unicode characters.
+
+Do not impose arbitrary composition rules that prevent strong passphrases.
+
+Clearly explain:
+
+- The master password protects the vault.
+- Forgotten passwords may make the vault unrecoverable.
+- The application cannot retrieve the master password.
+- Biometric access is a convenience mechanism, not a replacement for recovery planning.
+- Encrypted backups must be created and tested.
+
+Do not implement hidden recovery passwords or developer backdoors.
+
+## 6. Password-based key derivation
+
+Use Argon2id through a maintained compatible implementation.
+
+Store:
+
+- KDF algorithm identifier
+- KDF version
+- Random salt
+- Memory cost
+- Iteration count
+- Parallelism configuration
+
+Benchmark key derivation on OnePlus Nord CE 2 and other supported devices.
+
+Choose parameters based on current security guidance and measured device capabilities.
+
+Provide security profiles:
+
+- Standard
+- Strong
+- Maximum Protection
+- Custom advanced configuration
+
+Do not allow parameters below an established security minimum.
+
+Prevent imported backup files from requesting excessive KDF memory or CPU resources.
+
+Support safe KDF upgrades without losing existing vault data.
+
+Verify the implementation using known test vectors.
+
+## 7. Vault encryption engine
+
+Create VaultCryptoEngine.
+
+Provide internal APIs for:
+
+- Generate vault key
+- Derive key encryption key
+- Wrap vault key
+- Unwrap vault key
+- Encrypt record
+- Decrypt record
+- Encrypt attachment
+- Decrypt attachment
+- Encrypt backup
+- Decrypt backup
+- Rotate keys
+- Upgrade encryption format
+- Verify authenticated ciphertext
+
+Use AES-256-GCM or another independently reviewed authenticated encryption design.
+
+Generate unique nonces under each encryption key.
+
+Authenticate relevant metadata, including:
+
+- Format version
+- Record identifier
+- Vault identifier
+- Record type
+- Key version
+- Attachment identifier where applicable
+
+Prevent ciphertext substitution between records.
+
+Reject modified, corrupted or unauthenticated data.
+
+Do not expose general-purpose raw key access through public application APIs.
+
+## 8. Android Keystore integration
+
+Use Android Keystore for device-bound key protection.
+
+Support:
+
+- Hardware-backed keys when available
+- StrongBox-backed keys when available and appropriate
+- Authentication-bound keys
+- Key invalidation detection
+- Device credential change handling
+- Biometric enrollment change handling
+- Key regeneration with explicit recovery handling
+
+Do not assume every Android device supports StrongBox.
+
+Display actual security capabilities.
+
+Distinguish:
+
+- Hardware-backed key
+- Software-backed key
+- Device-bound encryption
+- Master-password-derived protection
+- Portable backup encryption
+
+Never silently create a replacement key if doing so would make existing encrypted data inaccessible.
+
+## 9. Biometric authentication
+
+Use Android BiometricPrompt.
+
+Support eligible authentication methods:
+
+- Strong fingerprint authentication
+- Other supported strong biometrics
+- Optional device credential fallback
+
+Protect biometric unlock using an authentication-bound cryptographic key and CryptoObject where appropriate.
+
+Do not merely show a biometric dialog and then retrieve an unrestricted plaintext vault key.
+
+Provide:
+
+- Enable biometric unlock
+- Disable biometric unlock
+- Require master password after configured interval
+- Require master password after device reboot if configured
+- Require master password after biometric enrollment changes
+- Re-authenticate before sensitive operations
+- Biometric capability diagnostics
+
+Weak biometric methods must not silently replace stronger authentication requirements.
+
+Require master password verification before enabling or changing biometric unlock configuration.
+
+## 10. PIN unlock
+
+Provide optional PIN-based convenience unlocking only if the security architecture supports it safely.
+
+Support:
+
+- Numeric PIN
+- Attempt throttling
+- Increasing retry delays
+- Master password fallback
+- PIN disablement after repeated failures
+
+A short PIN must not become an easily brute-forced independent encryption key.
+
+Use hardware-backed authentication controls or another reviewed security design.
+
+If secure PIN-based unlocking cannot be implemented, omit it from the initial release.
+
+Do not automatically erase the user's entire vault after failed attempts by default.
+
+## 11. Vault session management
+
+Create VaultSessionManager.
+
+Session states:
+
+- Uninitialized
+- Locked
+- Unlocking
+- Unlocked
+- ReauthenticationRequired
+- Locking
+- RecoveryRequired
+- Error
+
+Provide:
+
+- Unlock vault
+- Lock vault
+- Immediate lock
+- Lock after inactivity
+- Lock when application enters background
+- Lock when screen turns off
+- Lock when device is restarted
+- Lock after configured duration
+- Lock after sensitive operations
+
+Configurable lock timeout:
+
+- Immediately
+- 30 seconds
+- 1 minute
+- 5 minutes
+- 10 minutes
+- 15 minutes
+- 30 minutes
+- Custom
+
+On lock:
+
+- Close encrypted database sessions where appropriate.
+- Cancel sensitive operations.
+- Clear decrypted caches.
+- Remove sensitive navigation state.
+- Invalidate temporary access grants.
+- Release references to plaintext secrets.
+- Clear owned sensitive clipboard content when possible.
+
+Minimize plaintext lifetime in memory.
+
+Do not claim guaranteed memory zeroization on the Android managed runtime.
+
+## 12. First-launch onboarding
+
+Create onboarding screens for:
+
+- Welcome
+- Privacy explanation
+- Create new vault
+- Restore existing vault
+- Import existing password manager data
+- Master password creation
+- Encryption setup
+- Optional biometric configuration
+- Auto-lock configuration
+- Backup configuration
+- Autofill setup
+- Theme selection
+- Security checklist
+
+Do not request unnecessary permissions.
+
+Camera permission is needed only when scanning QR codes or capturing documents.
+
+Internet access must not be required for initial vault creation.
+
+## 13. Main dashboard
+
+Display:
+
+- Total vault entries
+- Favorite entries
+- Recently accessed entries
+- Login credentials
+- Authenticator accounts
+- API keys
+- Server credentials
+- Secure notes
+- Secure documents
+- Password health summary
+- Upcoming credential expiration
+- Backup status
+- Autofill status
+- Last successful backup
+- Vault security status
+
+Do not display passwords, API tokens or OTP codes directly on the dashboard by default.
+
+Provide quick actions:
+
+- Add login
+- Add authenticator account
+- Generate password
+- Scan QR code
+- Add secure note
+- Import document
+- Search vault
+- Lock vault
+
+## 14. Main navigation
+
+Use bottom navigation:
+
+- Vault
+- Authenticator
+- Add
+- Generator
+- Settings
+
+Additional navigation:
+
+- Favorites
+- Categories
+- Folders
+- Collections
+- Developer Vault
+- Documents
+- Password Health
+- Security Center
+- Backup and Restore
+- Import and Export
+- Access History
+- Trash
+
+Provide tablet, landscape and adaptive navigation layouts.
+
+## 15. Vault entry types
+
+Support the following entry types:
+
+1. Website login
+2. Android application login
+3. Email account
+4. Social media account
+5. Bank account information
+6. Payment card
+7. Secure note
+8. Identity document
+9. Software licence
+10. API key
+11. Access token
+12. Refresh token
+13. SSH connection
+14. SSH private key
+15. Database connection
+16. VPS credentials
+17. Shared hosting credentials
+18. FTP/SFTP credentials
+19. Wi-Fi credentials
+20. VPN configuration
+21. Cloud service credentials
+22. Webhook secret
+23. Environment variable
+24. Encryption key
+25. Certificate
+26. Recovery codes
+27. Authenticator account
+28. Confidential document
+29. Client account
+30. Custom entry
+
+Use typed entry models.
+
+Allow custom fields without requiring database schema changes for every entry type.
+
+Warn users against storing unnecessary financial authentication information.
+
+## 16. Login credential management
+
+Each login entry should support:
+
+- Title
+- Username
+- Email
+- Password
+- Website URL
+- Additional URLs
+- Android package association
+- Verified application identity association
+- TOTP account reference
+- Folder
+- Collection
+- Tags
+- Favorite
+- Notes
+- Custom fields
+- Attachments
+- Password history
+- Creation date
+- Updated date
+- Last accessed date
+- Expiration date
+- Autofill configuration
+
+Provide:
+
+- Create
+- View
+- Edit
+- Duplicate
+- Archive
+- Delete
+- Restore
+- Move to folder
+- Copy username
+- Copy password
+- Open associated website
+- Generate replacement password
+
+Mask sensitive values by default.
+
+Require additional authentication for revealing specially protected entries.
+
+## 17. Custom fields
+
+Support custom field types:
+
+- Text
+- Hidden text
+- Password
+- Email
+- URL
+- Phone number
+- Number
+- Date
+- Boolean
+- Multiline text
+- TOTP secret
+- File reference
+- Secret reference
+
+Allow:
+
+- Custom field names
+- Field ordering
+- Field grouping
+- Copy action
+- Visibility control
+- Additional authentication requirement
+
+Encrypt sensitive field names and values where required.
+
+## 18. Multiple vaults and workspaces
+
+Allow users to create independent vaults.
+
+Example vaults:
+
+- Personal
+- Office
+- Freelancing
+- Development
+- Production Servers
+- Client Accounts
+- Finance
+- Private Documents
+- Custom
+
+Each vault may have:
+
+- Independent encryption key
+- Independent master password
+- Independent security policy
+- Independent auto-lock policy
+- Independent backup configuration
+- Separate biometric configuration where appropriate
+
+Distinguish independently encrypted vaults from ordinary folders and collections.
+
+Do not claim that folders provide cryptographic isolation.
+
+Support switching between vaults securely.
+
+Prevent accidental copying of credentials between vaults.
+
+## 19. Folder and collection management
+
+Support:
+
+- Create folder
+- Edit folder
+- Delete folder
+- Nested folders
+- Collections
+- Tags
+- Favorites
+- Pinned entries
+- Custom icons
+- Custom colors
+- Bulk organization
+- Move entries
+- Duplicate entries
+
+Deleting a folder must not automatically destroy its credentials without confirmation.
+
+Support encrypted folder names and metadata.
+
+## 20. Search engine
+
+Implement fast local vault search.
+
+Search across authorized decrypted data:
+
+- Titles
+- Usernames
+- Email addresses
+- Website domains
+- Tags
+- Categories
+- Notes
+- Server names
+- Custom fields
+
+Do not index password values by default.
+
+Build search indexes inside encrypted storage or maintain temporary memory-only indexes while unlocked.
+
+Never create plaintext search databases outside the vault.
+
+Search must stop when the vault locks.
+
+Provide filters:
+
+- Entry type
+- Folder
+- Collection
+- Favorite
+- Recently accessed
+- Recently modified
+- Expiring credentials
+
+## 21. TOTP authenticator
+
+Create a fully functional offline authenticator.
+
+Implement RFC 6238 TOTP using RFC 4226 HOTP as its underlying mechanism.
+
+Support:
+
+- Six-digit codes
+- Eight-digit codes
+- Configurable digit counts where compatible
+- SHA-1
+- SHA-256
+- SHA-512
+- Standard 30-second period
+- Other valid configurable periods
+- Manual account creation
+- QR code enrollment
+- otpauth URI import
+
+Each authenticator account should contain:
+
+- Issuer
+- Account name
+- Secret
+- Algorithm
+- Digit count
+- Time period
+- Icon
+- Folder
+- Favorite
+- Linked vault entry
+- Creation date
+
+Encrypt all TOTP secrets.
+
+Never upload TOTP seeds or generated codes.
+
+Use actual time-based code generation, not simulated codes.
+
+Verify correctness against official RFC test vectors.
+
+## 22. HOTP authenticator
+
+Provide optional counter-based HOTP support.
+
+Support:
+
+- Counter configuration
+- Generate next code
+- Counter persistence
+- Explicit counter increment
+- Import compatible HOTP accounts
+- Counter synchronization guidance
+
+Persist counter updates transactionally.
+
+Do not increment the counter merely because the UI is recomposed.
+
+Prevent accidental multiple increments.
+
+## 23. Authenticator screen
+
+Create a premium authenticator interface.
+
+Display:
+
+- Issuer icon
+- Account name
+- Current OTP
+- Remaining validity
+- Circular countdown indicator
+- Copy code
+- Favorite
+- Account menu
+
+Support layouts:
+
+- Compact list
+- Comfortable list
+- Two-column cards
+- Large code view
+- Minimal view
+
+Support:
+
+- Search
+- Filter
+- Sort
+- Grouping
+- Drag-and-drop ordering
+- Hide codes until selected
+- Require biometrics before displaying codes
+- Auto-hide when application backgrounds
+
+Use one efficient timing mechanism for visible OTP entries.
+
+Do not create a separate background timer for every account.
+
+Never display OTP codes in ordinary notifications.
+
+## 24. QR code scanning
+
+Use an on-device QR scanner.
+
+Support scanning:
+
+- otpauth://totp/
+- otpauth://hotp/
+- Compatible migration formats where implemented
+- Supported authenticator enrollment QR codes
+
+Validate:
+
+- URI scheme
+- Account label
+- Issuer
+- Base32 secret
+- Algorithm
+- Digits
+- Period
+- Counter
+- Maximum payload size
+
+Display an enrollment preview before saving.
+
+Do not automatically open URLs found in QR codes.
+
+Do not save captured QR images to public media storage.
+
+Provide QR import from a user-selected image through authorized storage access.
+
+## 25. Authenticator migration
+
+Provide supported import mechanisms for:
+
+- Google Authenticator migration QR codes
+- Aegis-compatible exports
+- Bitwarden TOTP fields
+- KeePass-compatible OTP data
+- Standard otpauth URIs
+- Apex Vault encrypted exports
+
+Implement actual format compatibility and test using synthetic fixtures.
+
+Document unsupported versions and proprietary formats.
+
+Do not claim that every authenticator application's data can be imported.
+
+Provide duplicate detection.
+
+Never delete the original authenticator entries automatically.
+
+## 26. Authenticator export
+
+Support:
+
+- Encrypted backup
+- Selective encrypted export
+- Export to another Apex Vault installation
+- Supported authenticator migration formats where available
+
+Raw QR export and otpauth URI export must require additional authentication and a clear security warning.
+
+Explain that anyone obtaining the TOTP secret may generate valid codes.
+
+Disable screenshots on sensitive export screens.
+
+Never save unencrypted OTP exports automatically.
+
+## 27. Separate 2FA security mode
+
+Provide two operating modes.
+
+### Integrated mode
+
+Passwords and TOTP secrets can be linked within the same encrypted vault.
+
+### Isolated authenticator mode
+
+TOTP secrets are stored in a separately protected vault with an independent key and unlock policy.
+
+Allow users to select an independent authenticator master password.
+
+Explain the trade-off:
+
+Storing passwords and second-factor seeds in one vault improves convenience but increases the impact of vault compromise.
+
+For critical accounts, recommend keeping the second factor on a separate trusted authenticator or hardware security key.
+
+Do not claim that a second vault on the same device provides complete physical separation.
+
+## 28. Password generator
+
+Create a cryptographically secure password generator.
+
+Support:
+
+- Configurable length
+- Uppercase letters
+- Lowercase letters
+- Digits
+- Symbols
+- Custom character set
+- Excluded characters
+- Exclude visually ambiguous characters
+- Require selected character categories
+- Generate multiple candidates
+- Generate on demand
+- Copy password
+- Save directly to selected entry
+
+Length options:
+
+- 12 characters
+- 16 characters
+- 20 characters
+- 24 characters
+- 32 characters
+- 64 characters
+- Custom
+
+Use SecureRandom or an equivalent cryptographically secure source.
+
+Avoid modulo bias.
+
+Use unbiased secure selection and shuffling.
+
+Do not store generated password history by default.
+
+## 29. Passphrase generator
+
+Provide passphrase generation.
+
+Options:
+
+- Number of words
+- Separator
+- Capitalization
+- Optional digits
+- Optional symbols
+- Wordlist selection
+- Custom compatible wordlist
+
+Use appropriately licensed wordlists.
+
+Select words independently and securely.
+
+Display estimated entropy based on the actual generation method.
+
+Do not present estimated entropy as a guarantee against compromise.
+
+Support memorable passphrases for master passwords and high-value accounts.
+
+## 30. Additional generators
+
+Provide:
+
+- Numeric PIN generator
+- API secret generator
+- Random token generator
+- Secure hexadecimal generator
+- Base64URL token generator
+- UUID generator
+- Wi-Fi password generator
+- Recovery key generator for Apex Vault's own supported recovery format
+- Random username generator
+
+Clearly explain that locally generated API keys and tokens must be registered with the relevant service before they become valid credentials.
+
+Do not fabricate third-party recovery codes.
+
+## 31. Password strength analysis
+
+Implement local password-strength evaluation.
+
+Consider:
+
+- Password length
+- Common password patterns
+- Dictionary words
+- Repeated characters
+- Sequential characters
+- Predictable substitutions
+- Common password lists
+- Estimated guessability
+
+Classify:
+
+- Very weak
+- Weak
+- Fair
+- Strong
+- Very strong
+
+Provide improvement suggestions.
+
+Do not claim exact cracking times for real-world attackers.
+
+Never send plaintext passwords to an external strength-checking service.
+
+## 32. Password health dashboard
+
+Analyze the unlocked vault locally.
+
+Detect:
+
+- Reused passwords
+- Weak passwords
+- Duplicate entries
+- Missing passwords
+- Passwords approaching configured expiration
+- Credentials requiring review
+- Critical accounts without configured 2FA metadata
+- Accounts using insecure HTTP URLs
+
+Provide:
+
+- Overall security review
+- Category counts
+- Affected entries
+- Review action
+- Generate replacement password
+- Open account password-change page
+- Mark reviewed
+- Ignore selected warning
+
+Do not automatically change website passwords.
+
+Do not require periodic password changes without a valid reason or user-configured policy.
+
+## 33. Optional password breach checking
+
+Provide optional privacy-preserving breach checking.
+
+Use a maintained service supporting a documented k-anonymity protocol or equivalent privacy-preserving lookup.
+
+Requirements:
+
+- Explicit user activation
+- No plaintext password transmission
+- No full password hash transmission when using a prefix protocol
+- No automatic bulk checks by default
+- Rate limiting
+- Local result caching where appropriate
+- Clear explanation of external metadata exposure
+
+Clearly distinguish:
+
+- Found in known breach dataset
+- Not found in checked dataset
+- Check unavailable
+- Not checked
+
+Do not claim that an unlisted password is guaranteed safe.
+
+## 34. Secure password history
+
+Allow optional encrypted password history per entry.
+
+Support:
+
+- Previous password
+- Replacement date
+- Change reason
+- Restore previous value
+- Delete individual history item
+- Clear entry history
+
+Limit password history by configurable policy.
+
+Require additional authentication before revealing old passwords.
+
+Keep history disabled for specially protected entries where appropriate.
+
+## 35. Android Autofill integration
+
+Implement a genuine Android AutofillService.
+
+Support filling credentials into compatible:
+
+- Android applications
+- Web browsers
+- Login forms
+- Registration forms
+- Password change forms
+
+Implement:
+
+- Autofill service registration
+- Service selection guidance
+- FillRequest processing
+- AssistStructure parsing
+- AutofillId mapping
+- Username and password recognition
+- Dataset construction
+- Authentication-gated datasets
+- SaveRequest handling
+- SaveInfo configuration
+- Inline suggestions where supported
+- Fill cancellation
+- Request timeout handling
+
+Do not use Accessibility Services to imitate Autofill.
+
+Never automatically inject credentials into an unverified application or website.
+
+Respect the user's selected Autofill service and Android lifecycle requirements.
+
+## 36. Autofill identity verification
+
+Treat Autofill identity verification as a security-critical feature.
+
+Validate:
+
+- Requesting application package
+- Trusted signing certificate where association is available
+- Website origin
+- Browser identity
+- Domain matching rule
+- User-approved credential associations
+
+Support domain policies:
+
+- Exact origin
+- Exact host
+- Approved subdomains
+- Explicit user-defined match
+
+Use safe domain parsing and appropriate public suffix handling.
+
+Protect against:
+
+- Lookalike domains
+- Unicode domain impersonation
+- Malicious applications with similar names
+- Forged website origins
+- Unsafe wildcard matches
+- Phishing through embedded forms
+
+Do not trust arbitrary WebView-provided domain information.
+
+Require additional confirmation when identity cannot be verified reliably.
+
+## 37. Autofill user experience
+
+When a supported login form is detected:
+
+1. Identify the requesting application or website.
+2. Locate matching credential metadata.
+3. Require vault authentication when locked.
+4. Display only appropriate matching accounts.
+5. Allow user selection.
+6. Fill the selected fields.
+7. Record a sanitized access event.
+
+Provide:
+
+- Multiple account suggestions
+- Search alternative credentials
+- Create new login
+- Generate password
+- Save credentials after successful form submission where supported
+- Update existing entry
+- Never-save application list
+- Never-fill domain list
+
+Do not automatically fill sensitive values into arbitrary unrelated fields.
+
+Avoid automatic OTP filling when the request cannot be attributed to an authorized destination.
+
+## 38. Credential Manager integration
+
+Implement optional credential provider functionality for supported Android versions.
+
+Use documented Android Credential Manager provider APIs.
+
+Support password credentials first.
+
+Provide:
+
+- Credential provider registration
+- Provider settings
+- Credential selection
+- Authentication
+- Password credential creation
+- Password credential retrieval
+- Origin verification
+- Caller verification
+
+Gate implementation by Android version and supported provider capabilities.
+
+Keep traditional Autofill available on older supported Android versions.
+
+Do not confuse a Credential Manager client with a credential provider implementation.
+
+## 39. Optional passkey manager
+
+Treat passkey support as a separate advanced security phase.
+
+Implement only using reviewed WebAuthn/FIDO2 and Android provider interfaces.
+
+Support where genuinely available:
+
+- Passkey registration
+- Passkey authentication
+- Relying party identity validation
+- Challenge processing
+- User verification
+- Secure private key storage
+- Credential metadata management
+- Supported backup eligibility
+
+Never simulate passkeys using ordinary saved passwords.
+
+Never export non-exportable hardware-backed private keys.
+
+Clearly document device-bound and portable passkey limitations.
+
+Require a dedicated security review before enabling passkey provider functionality.
+
+## 40. Secure clipboard manager
+
+Provide controlled copy actions for:
+
+- Username
+- Password
+- TOTP code
+- API key
+- Token
+- Secure note value
+- Database password
+- Connection string
+
+Support clipboard timeout:
+
+- 10 seconds
+- 15 seconds
+- 30 seconds
+- 60 seconds
+- Custom
+
+Mark clipboard data as sensitive using supported Android APIs.
+
+Clear the clipboard only when appropriate and when it still contains the application-owned value.
+
+Do not overwrite unrelated clipboard content.
+
+Explain that Android background restrictions may prevent guaranteed clipboard clearing.
+
+Do not implement background clipboard surveillance.
+
+Prefer Autofill or direct authorized credential operations over clipboard transfer.
+
+## 41. Screenshot and screen privacy
+
+Use supported security controls such as FLAG_SECURE for sensitive screens.
+
+Protect:
+
+- Master password screen
+- Vault entry details
+- Password reveal screens
+- Authenticator codes
+- SSH private keys
+- API secrets
+- Confidential documents
+- Backup recovery information
+
+Hide sensitive content in recent application previews.
+
+Support temporary screenshot permission only through an explicitly authorized setting where appropriate.
+
+Disable personalized keyboard learning and unnecessary text suggestions for secret inputs.
+
+Do not claim complete protection against compromised devices, external cameras or malicious keyboards.
+
+## 42. Secure notes
+
+Create an encrypted notes module.
+
+Support:
+
+- Plain text
+- Markdown
+- Checklists
+- Structured confidential notes
+- Custom fields
+- Attachments
+- Search
+- Favorites
+- Tags
+- Folders
+- Note history
+- Copy selected content
+- Export after authentication
+
+Use safe Markdown rendering.
+
+Do not load remote images or external scripts automatically.
+
+Do not store plaintext note previews outside encrypted storage.
+
+## 43. Secure document vault
+
+Allow users to import confidential documents such as:
+
+- PDF files
+- Images
+- Text files
+- Office documents
+- Contracts
+- Certificates
+- Identity documents
+- Business records
+- Insurance documents
+- Source configuration files
+- Private key files
+
+Support:
+
+- Import
+- Encrypt
+- View
+- Rename
+- Categorize
+- Favorite
+- Search metadata
+- Export
+- Share with confirmation
+- Delete
+- Restore from encrypted trash
+
+Use Android Storage Access Framework.
+
+Store encrypted documents in application-private storage.
+
+Never copy confidential files into public Downloads or MediaStore directories automatically.
+
+## 44. Large-file encryption
+
+Implement streaming authenticated encryption using a reviewed maintained library or independently reviewed chunked format.
+
+Support:
+
+- Large PDFs
+- High-resolution images
+- Archives
+- Large confidential documents
+
+Provide:
+
+- Encryption progress
+- Decryption progress
+- Cancellation
+- Integrity verification
+- Storage availability checks
+- Safe recovery after interrupted operations
+
+Authenticate:
+
+- File metadata
+- Chunk ordering
+- Chunk identifiers
+- File identity
+- Final completion state
+
+Detect truncation, reordering, corruption and tampering.
+
+Do not expose unauthenticated plaintext as a successful decrypted file.
+
+## 45. Secure document viewer
+
+Provide in-app viewing where supported.
+
+Support:
+
+- PDF viewer
+- Image viewer
+- Text viewer
+- JSON viewer
+- XML viewer
+- Markdown viewer
+- Certificate viewer
+- Key metadata viewer
+
+Use in-memory rendering or carefully controlled private temporary files when technically necessary.
+
+Do not create ordinary disk thumbnails or public image caches.
+
+Delete temporary files when the viewer closes.
+
+Perform cleanup after process recreation.
+
+For unsupported file types, require explicit export or sharing through an authorized external application.
+
+Explain that exported plaintext is no longer protected by Apex Vault.
+
+## 46. Original file handling
+
+When importing documents, preserve the original file by default.
+
+Offer optional original-file deletion only after:
+
+1. Encrypted copy is created.
+2. Ciphertext integrity is verified.
+3. Decryption is verified.
+4. User reviews the operation.
+5. Android authorizes deletion where required.
+
+Never delete original files before confirming a valid encrypted copy.
+
+Do not claim guaranteed secure erasure from Android flash storage.
+
+## 47. Developer Vault
+
+Create a dedicated developer credential workspace.
+
+Categories:
+
+- API credentials
+- JWT secrets
+- OAuth credentials
+- VPS accounts
+- SSH keys
+- Database credentials
+- Shared hosting accounts
+- FTP/SFTP
+- Cloud storage
+- DNS providers
+- Domain registrars
+- Git hosting
+- CI/CD credentials
+- Email service credentials
+- Webhook secrets
+- Environment variables
+- Encryption keys
+- Software licences
+
+Support environment classification:
+
+- Local
+- Development
+- Testing
+- Staging
+- Production
+- Custom
+
+Display a clear production environment indicator.
+
+Require stronger confirmation policies for production secrets.
+
+## 48. API key manager
+
+Each API credential should support:
+
+- Service name
+- Project
+- Environment
+- Base URL
+- Key name
+- API key
+- Authentication method
+- Header name
+- Prefix
+- Scopes
+- Created date
+- Expiration date
+- Rotation date
+- Notes
+
+Support:
+
+- API key
+- Bearer token
+- Access token
+- Refresh token
+- HMAC shared secret
+- OAuth client ID
+- OAuth client secret
+
+Provide expiration and rotation reminders.
+
+Never automatically test an API key against an unrelated service.
+
+Do not record secrets in diagnostic logs.
+
+## 49. JWT credential manager
+
+Support:
+
+- JWT access token storage
+- JWT refresh token storage
+- Token metadata inspection
+- Expiration monitoring
+- Issuer
+- Audience
+- Algorithm
+- Authorized signature verification
+- Token-related notes
+
+Distinguish decoded JWT claims from cryptographically verified claims.
+
+Do not treat local decoding as proof of authentication.
+
+Do not automatically refresh third-party tokens unless a supported authorized integration exists.
+
+Integrate Apex DevKit for advanced token debugging without exposing credentials unnecessarily.
+
+## 50. SSH credential manager
+
+Support storing:
+
+- Server name
+- Hostname
+- IP address
+- Port
+- Username
+- Password
+- Private key
+- Public key
+- Key passphrase
+- Host-key fingerprint
+- Key type
+- Environment
+- Project
+- Notes
+
+Provide:
+
+- Generate Ed25519 key
+- Generate compatible RSA key where necessary
+- Import supported private key formats
+- Export public key
+- Display key fingerprint
+- Key rotation reminder
+- Assign key to approved connection
+
+Encrypt private keys.
+
+Require additional authentication before private-key export.
+
+Where feasible, integrate a signing capability so Apex DevKit can perform authentication without receiving unrestricted private-key material.
+
+Do not claim non-exportability for ordinary imported private keys.
+
+## 51. Database credential manager
+
+Support credentials for:
+
+- MySQL
+- MariaDB
+- PostgreSQL
+- SQL Server
+- SQLite encryption credentials
+- MongoDB
+- Redis
+- Custom database service
+
+Fields:
+
+- Connection name
+- Host
+- Port
+- Database name
+- Username
+- Password
+- TLS configuration
+- SSH connection reference
+- Environment
+- Read-only status
+- Notes
+
+Generate optional connection strings for:
+
+- PHP mysqli
+- PDO
+- Python
+- Node.js
+- C#
+- JDBC
+- SQLAlchemy
+
+Redact passwords from generated examples by default.
+
+Require confirmation before copying complete connection strings containing secrets.
+
+## 52. Hosting and domain credentials
+
+Support:
+
+- Hostinger
+- cPanel
+- Plesk
+- VPS providers
+- Cloud hosting
+- Domain registrars
+- DNS providers
+- Email hosting
+- Custom hosting services
+
+Store:
+
+- Provider name
+- Control panel URL
+- Username
+- Password
+- Hosting plan reference
+- Domain
+- Server details
+- Renewal date
+- Support information
+- Notes
+
+Provide renewal reminders.
+
+Allow grouping credentials by client and project.
+
+Never automatically log in to hosting control panels without user-approved integration.
+
+## 53. Environment variable manager
+
+Create a secure environment configuration manager.
+
+Support:
+
+- Multiple projects
+- Multiple environments
+- Variable name
+- Secret value
+- Non-secret value
+- Description
+- Expiration
+- Rotation information
+
+Support importing compatible:
+
+- .env
+- .env.local
+- .env.development
+- .env.production
+- JSON configuration
+- Key-value text
+
+Provide:
+
+- Preview
+- Duplicate detection
+- Field mapping
+- Secret classification
+- Selective import
+
+Support exporting:
+
+- .env.example with placeholders
+- Redacted environment template
+- Encrypted environment bundle
+- Explicitly authorized plaintext environment file
+
+Warn that plaintext .env files must not be committed to Git repositories.
+
+Do not automatically read all .env files on the phone.
+
+## 54. Certificate manager
+
+Support:
+
+- PEM certificates
+- DER certificates
+- Certificate metadata
+- Public keys
+- Private key references
+- Certificate chain
+- Issuer
+- Subject
+- Fingerprint
+- Expiration date
+- Associated server
+- Associated project
+
+Provide:
+
+- Certificate parsing
+- Expiration reminders
+- Certificate comparison
+- Public certificate export
+- Private key export with authentication
+
+Integrate Apex DevKit for authorized remote certificate inspection.
+
+Do not silently trust imported certificates as device-wide certificate authorities.
+
+## 55. Payment card and financial records
+
+Provide protected card and account information storage.
+
+Fields may include:
+
+- Cardholder name
+- Card issuer
+- Card number
+- Expiration date
+- Account reference
+- Billing address
+- Notes
+
+Mask card numbers by default.
+
+Avoid storing CVV, card PINs, banking OTPs and UPI PINs.
+
+Provide:
+
+- Copy authorized field
+- Expiration reminder
+- Secure notes
+- Favorite
+- Additional authentication requirement
+
+Do not perform payment transactions.
+
+Do not automatically fill financial authentication secrets.
+
+## 56. Identity document manager
+
+Support confidential identity records.
+
+Fields:
+
+- Document type
+- Document holder
+- Document number
+- Issuing authority
+- Issue date
+- Expiration date
+- Encrypted attachment
+- Notes
+
+Possible categories:
+
+- Passport
+- Driving licence
+- PAN
+- Aadhaar-related records
+- Professional identity
+- Employee identity
+- Other certificates
+
+Encourage storing only information that is genuinely necessary.
+
+Mask identity numbers by default.
+
+Do not automatically send identity information to third-party services.
+
+Do not claim document authenticity verification without an actual authorized verification mechanism.
+
+## 57. Recovery code manager
+
+Allow users to store service-issued recovery codes.
+
+Support:
+
+- Service name
+- Account
+- Multiple recovery codes
+- Used or unused state
+- Date added
+- Notes
+- Replacement reminder
+
+Require additional authentication before revealing codes.
+
+Allow marking individual codes as used.
+
+Do not generate recovery codes on behalf of third-party services.
+
+Do not store recovery codes in ordinary application logs or backups unless they are encrypted within the authorized backup.
+
+## 58. Software licence manager
+
+Store:
+
+- Software name
+- Product version
+- Licence key
+- Registered email
+- Purchase reference
+- Activation details
+- Expiration date
+- Renewal date
+- Notes
+- Encrypted purchase documents
+
+Provide:
+
+- Licence expiry reminder
+- Search
+- Grouping
+- Copy licence key
+- Project association
+
+Do not implement licence bypass or unauthorized activation functionality.
+
+## 59. Client credential workspace
+
+Create a workspace for freelance development projects.
+
+Example client folders:
+
+- Client websites
+- Hosting accounts
+- Database connections
+- Admin panel credentials
+- Email accounts
+- API integrations
+- Deployment credentials
+- Software licences
+- Certificates
+
+Provide:
+
+- Client name
+- Project association
+- Environment classification
+- Credential owner
+- Last reviewed date
+- Expiration information
+- Authorization notes
+
+Prevent accidental sharing between unrelated clients.
+
+Provide secure offboarding and credential removal workflows.
+
+Do not assume that storing a client's credential grants permission to perform arbitrary operations on their systems.
+
+## 60. Credential expiration and rotation
+
+Support reminders for:
+
+- API key expiration
+- JWT expiration
+- SSL certificate expiration
+- SSH key review
+- Software licence expiration
+- Hosting renewal
+- Domain renewal
+- Identity document expiration
+- User-configured password review
+
+Notifications should contain minimal metadata.
+
+Example:
+
+    A protected credential requires review.
+
+Do not include password values, access tokens, OTPs or private keys in notifications.
+
+Allow reminders to integrate with Apex Automate and Apex Planner through non-sensitive event contracts.
+
+## 61. Security Center
+
+Create a comprehensive security dashboard.
+
+Display actual status for:
+
+- Vault encryption
+- KDF configuration
+- Biometric availability
+- Biometric unlock configuration
+- Auto-lock configuration
+- Screen protection
+- Clipboard protection
+- Autofill service
+- Credential provider
+- Last backup
+- Last backup verification
+- Encryption format version
+- Failed unlock attempts
+- Authorized Apex applications
+- Active temporary access grants
+- Root or compromised-device indicators where available
+
+Do not fabricate security scores.
+
+Do not claim a device is safe merely because root detection does not identify modification.
+
+Treat device integrity signals as advisory.
+
+## 62. Security audit history
+
+Record sanitized security events such as:
+
+- Successful unlock
+- Failed unlock
+- Vault locked
+- Biometric enabled
+- Biometric disabled
+- Master password changed
+- Credential created
+- Credential updated
+- Credential deleted
+- Password copied
+- Credential revealed
+- Backup created
+- Backup restored
+- Autofill request approved
+- Autofill request rejected
+- Apex application authorization granted
+- Apex application authorization revoked
+
+Store the audit log inside encrypted storage where appropriate.
+
+Do not record actual secret values.
+
+Allow retention configuration.
+
+Clearly explain that a local audit log is not guaranteed tamper-proof on a compromised device.
+
+## 63. Trash and recovery
+
+Create an encrypted trash system.
+
+Support:
+
+- Restore entry
+- Restore attachment
+- Permanently delete entry
+- Delete selected items
+- Empty trash
+- Configurable retention
+
+Retention options:
+
+- 7 days
+- 15 days
+- 30 days
+- 60 days
+- Manual deletion
+
+Require authentication and confirmation before permanent deletion.
+
+Explain that deletion from the active vault does not automatically remove older encrypted backups.
+
+Do not promise physical secure erasure of flash storage.
+
+## 64. Encrypted offline backups
+
+Create VaultBackupEngine.
+
+Backup options:
+
+- Full vault backup
+- Selected vault backup
+- Authenticator-only backup
+- Credentials-only backup
+- Document-inclusive backup
+- Configuration backup
+
+Use portable password-based authenticated encryption.
+
+Backups must be recoverable on a different compatible Android device using the correct backup password.
+
+Do not rely exclusively on a non-exportable Android Keystore key for portable backups.
+
+Use:
+
+- Random backup encryption key
+- Password-derived wrapping key
+- Independent random salt
+- Authenticated encrypted manifest
+- Versioned file format
+- Safe streaming encryption
+- Integrity verification
+
+Suggested file extension:
+
+    .apexvault
+
+Treat the file format as a documented security contract requiring review.
+
+## 65. Backup file format
+
+Define a versioned backup container.
+
+Public header should contain only necessary non-secret information:
+
+- Magic identifier
+- Format version
+- KDF algorithm
+- KDF parameters
+- Salt
+- Encryption algorithm identifier
+- Required key wrapping metadata
+
+Encrypted manifest should contain:
+
+- Backup identifier
+- Creation date
+- Application version
+- Vault schema version
+- Vault identifiers
+- Record count
+- Attachment count
+- Included components
+- Integrity metadata
+
+Authenticate public header fields.
+
+Prevent downgrade attacks, tampering, resource exhaustion and malicious format parsing.
+
+Do not expose vault titles, usernames, account names or document filenames in plaintext backup metadata.
+
+## 66. Backup destinations
+
+Support:
+
+- User-selected local directory
+- SD card where authorized
+- USB storage where supported
+- User-selected document provider
+- Encrypted external backup destination
+- Optional authorized SFTP destination
+- Optional WebDAV destination
+
+Use Storage Access Framework.
+
+Support persistent directory authorization where available.
+
+Do not automatically upload backups to cloud storage.
+
+The user must explicitly configure any remote destination.
+
+Remote backups must remain encrypted before transmission.
+
+## 67. Scheduled backups
+
+Support:
+
+- Daily
+- Weekly
+- Monthly
+- Manual
+- After selected significant changes
+
+Use WorkManager for eligible scheduled backup operations.
+
+Important security requirement:
+
+Scheduled backups must not require keeping the master password in plaintext or keeping the vault permanently unlocked.
+
+Evaluate:
+
+- Creating portable backups while unlocked
+- Scheduling a reminder to unlock and back up
+- Encrypting an already-encrypted vault snapshot using a reviewed architecture
+- Explicitly configured device-bound backup mechanisms
+
+Clearly distinguish portable and device-bound backups.
+
+Do not weaken vault encryption merely to enable unattended backups.
+
+## 68. Backup verification
+
+Provide:
+
+- Backup format validation
+- Authentication verification
+- Manifest verification
+- Record count validation
+- Attachment integrity checks
+- Compatibility checks
+- Restore simulation
+- Last verified date
+
+A backup must not be marked verified merely because a file exists.
+
+Test restoration into an isolated temporary encrypted vault.
+
+Provide a user-visible verification result.
+
+Preserve the last known good backup when creating a replacement backup.
+
+## 69. Backup restoration
+
+Support:
+
+- Restore to new device
+- Restore after application reinstall
+- Restore selected vault
+- Restore selected entries
+- Restore authenticator accounts
+- Restore secure documents
+- Merge compatible backups
+- Replace existing vault with confirmation
+
+Restoration flow:
+
+1. Select backup.
+2. Validate public format.
+3. Validate resource limits.
+4. Request backup password.
+5. Authenticate and decrypt.
+6. Validate encrypted manifest.
+7. Display restore preview.
+8. Resolve duplicates.
+9. Restore into staged encrypted storage.
+10. Verify restored data.
+11. Commit restoration.
+12. Reconfigure device-specific authentication.
+
+Never overwrite the active vault before verifying the replacement.
+
+Do not restore Android Keystore-bound biometric keys from another device.
+
+## 70. Backup version history
+
+Support:
+
+- Backup history
+- Backup size
+- Creation date
+- Last verification date
+- Backup destination
+- Backup type
+- Retention policy
+- Delete old backup
+- Mark protected backup
+
+Keep filenames minimally revealing.
+
+Provide configurable retention.
+
+Never automatically delete the only valid backup.
+
+## 71. Master password change
+
+Allow the user to change the master password.
+
+Require:
+
+- Current master password
+- New master password
+- Confirmation
+- Password strength review
+
+Re-derive the key encryption key using a fresh salt.
+
+Rewrap the vault encryption key using authenticated encryption.
+
+Where supported by the reviewed key hierarchy, avoid unnecessarily re-encrypting every document.
+
+Provide transactional update and recovery.
+
+Explain that changing the master password does not automatically invalidate previously created backups encrypted under older backup passwords.
+
+## 72. Vault key rotation
+
+Support advanced encryption key rotation.
+
+Provide:
+
+- Key version tracking
+- Staged migration
+- Record re-encryption
+- Attachment re-encryption
+- Verification
+- Progress
+- Safe recovery after interruption
+- Final activation
+- Old-key removal after successful verification
+
+Do not automatically delete old keys before migration completes.
+
+Distinguish master password changes from full vault key rotation.
+
+Document residual risks from old backups.
+
+## 73. Recovery architecture
+
+Provide explicit recovery choices during setup.
+
+Possible approaches:
+
+- Encrypted backup with independent backup password
+- Separately generated high-entropy recovery key
+- Optional emergency recovery package protected by a reviewed encryption mechanism
+
+Require explicit activation of recovery-key functionality.
+
+Explain the security implications.
+
+Do not implement:
+
+- Master password recovery by developer
+- Security questions as the primary recovery mechanism
+- Hidden administrative bypass
+- Unencrypted recovery database
+- Email-based local vault reset that exposes existing secrets
+
+If all valid unlock and recovery credentials are lost, existing encrypted data may be permanently inaccessible.
+
+## 74. Import from existing password managers
+
+Implement provider-based import support.
+
+Target formats:
+
+- Bitwarden JSON
+- Bitwarden CSV
+- KeePass KDBX through a maintained compatible parser
+- KeePass XML where supported
+- Chrome password CSV
+- Firefox password CSV
+- Edge password CSV
+- 1Password supported export formats
+- LastPass CSV where compatible
+- Generic CSV
+- Apex Vault export
+
+Provide:
+
+- File selection
+- Format detection
+- Password prompt for encrypted formats
+- Field mapping
+- Preview
+- Duplicate detection
+- Folder mapping
+- Import report
+
+Do not assume encrypted exports from different password managers are interchangeable.
+
+Do not silently import unsupported fields as empty values.
+
+## 75. Safe handling of plaintext imports
+
+Warn users when importing unencrypted CSV, JSON or XML files.
+
+Process files locally.
+
+Use memory or private temporary storage where necessary.
+
+Prevent plaintext copies in:
+
+- Downloads
+- Public cache directories
+- Logs
+- Crash reports
+- Search indexes
+
+Offer user-authorized source deletion after successful import.
+
+Do not promise secure deletion.
+
+Recommend removing plaintext import files and unnecessary copies from other storage locations.
+
+## 76. Vault export
+
+Support:
+
+- Encrypted Apex Vault export
+- Selected encrypted export
+- Compatible encrypted interchange formats where implemented
+- CSV export
+- JSON export
+
+Plaintext export must be disabled by default.
+
+Require master password or equivalent approved step-up authentication.
+
+Provide:
+
+- Clear warning
+- Destination review
+- Export scope
+- Sensitive field selection
+- Explicit confirmation
+
+Never automatically create plaintext exports.
+
+Never include credentials in ordinary application sharing or diagnostics.
+
+## 77. Apex DevKit integration
+
+Integrate through secure, narrowly scoped capability contracts.
+
+Potential capabilities:
+
+- vault.entry.select
+- vault.credential.authorize
+- vault.api.request.authorize
+- vault.ssh.sign
+- vault.database.connection.authorize
+- vault.credential.expiry.summary
+- vault.integration.revoke
+
+Use a user-visible credential selection interface.
+
+Example flow:
+
+    Apex DevKit requests access
+          ↓
+    Apex Vault verifies application identity
+          ↓
+    User selects approved credential
+          ↓
+    Apex Vault authenticates user
+          ↓
+    Access scope is validated
+          ↓
+    Authorized operation is performed
+
+Prefer operation-specific authorization or cryptographic operations within Vault instead of handing out unrestricted secret values.
+
+If a compatible integration requires secret disclosure, require explicit approval and minimize its lifetime and scope.
+
+Never expose a generic getAllSecrets API.
+
+## 78. Apex Automate integration
+
+Allow limited non-sensitive automation capabilities.
+
+Examples:
+
+- Check credential expiration summary
+- Request backup reminder
+- Request vault lock
+- Check whether vault is locked
+- Request a user-authorized credential operation
+- Receive non-sensitive backup status
+- Receive credential review event
+
+Publish minimal events:
+
+- vault.locked
+- vault.backup.completed
+- vault.backup.failed
+- vault.credential.review.required
+- vault.integration.revoked
+
+Do not expose:
+
+- Master password
+- Raw TOTP secrets
+- Generated OTPs through unattended automation
+- SSH private keys
+- Complete password lists
+- Unrestricted API token access
+
+Apex Automate must not bypass Vault authentication or confirmation requirements.
+
+## 79. Apex Launcher integration
+
+Support commands:
+
+    vault open
+    vault lock
+    vault generator
+    vault authenticator
+    vault search
+    vault security
+    vault backup
+    vault status
+
+All search and retrieval actions must respect the locked state.
+
+Do not display secrets in launcher search results, terminal output or widgets.
+
+Do not provide terminal commands that print passwords or OTPs.
+
+Use secure navigation into Apex Vault.
+
+## 80. Apex Control Center integration
+
+Allow limited status information:
+
+- Vault installed
+- Vault locked or unlocked where authorized
+- Backup requires attention
+- Backup verification status
+- Credential review required
+- Autofill configuration status
+- SDK compatibility
+
+Do not expose vault contents.
+
+Do not provide remote unlock functionality.
+
+Allow authorized requests to lock the vault.
+
+Require direct Apex Vault interaction for sensitive configuration changes.
+
+## 81. Other Apex application integrations
+
+Support compatible authorized integrations with:
+
+### Apex Browser
+
+- Autofill
+- Website login selection
+- Generate new password
+- Save login
+
+### Apex Mail
+
+- User-approved email credential selection
+- Authorized OAuth or credential workflow
+
+### Apex File Explorer
+
+- Import confidential documents
+- Export selected documents with confirmation
+
+### Apex Scanner
+
+- Import scanned confidential documents
+- Preserve encrypted storage boundaries
+
+### Apex Finance
+
+- Open protected financial records inside Vault
+- Do not expose payment authentication secrets
+
+### Apex Backup
+
+- Coordinate encrypted backup destinations
+- Never hand over decrypted vault databases
+
+Use verified caller identity and versioned capability contracts.
+
+## 82. Secure inter-application communication
+
+Use Apex Core SDK IPC where independently reviewed.
+
+Validate:
+
+- Binder calling UID
+- Package identity
+- Signing certificate
+- Signing lineage where applicable
+- Protocol version
+- Requested capability
+- User authorization
+- Requested credential scope
+
+Implement:
+
+- Deny-by-default authorization
+- Short-lived access grants
+- One-time operation references
+- Request expiration
+- Replay protection where relevant
+- Capability revocation
+- Session invalidation
+- Minimal responses
+
+Do not expose unrestricted exported components.
+
+Do not use implicit broadcasts for secrets.
+
+Do not share a common unencrypted database.
+
+Do not use sharedUserId.
+
+Authentication in another Apex application must not automatically unlock Apex Vault.
+
+## 83. Optional secure sharing
+
+Support sharing selected credentials through an explicitly generated encrypted package.
+
+Provide:
+
+- Recipient public-key encryption where a reviewed compatible scheme is implemented
+- Password-protected encrypted package
+- Selective credential sharing
+- Additional authentication
+- Export preview
+
+Clearly distinguish encrypted sharing from ordinary plaintext copying.
+
+Do not claim that an offline exported secret can be remotely revoked or automatically destroyed after expiration.
+
+Do not implement unencrypted public share links.
+
+## 84. Optional synchronization
+
+The initial release must be fully offline.
+
+Evaluate optional future synchronization using:
+
+- Self-hosted PHP/MySQL service
+- WebDAV
+- SFTP
+- Authorized encrypted storage
+- Local network device synchronization
+
+If synchronization is implemented:
+
+- Encrypt data on the client.
+- Keep master passwords and decryption keys off the server.
+- Authenticate devices.
+- Authenticate record updates.
+- Detect conflicts.
+- Protect against replay.
+- Detect stale or rolled-back vault versions where feasible.
+- Preserve record version history.
+
+Do not claim zero-knowledge synchronization until the protocol and implementation have been independently reviewed.
+
+Do not use mandatory Firebase or paid cloud infrastructure.
+
+## 85. Network isolation
+
+Create an offline-only application build variant.
+
+Suggested variants:
+
+- offline
+- connected
+
+The offline variant should omit the INTERNET permission and network-dependent functionality wherever practical.
+
+The connected variant may include explicitly enabled:
+
+- Breach checking
+- Remote encrypted backups
+- Optional synchronization
+- Authorized network integrations
+
+Do not add analytics, advertising or tracking SDKs.
+
+Do not fetch remote website favicons by default.
+
+Provide locally generated service icons.
+
+Inspect the final merged Android manifest to ensure dependencies have not introduced unnecessary permissions.
+
+## 86. Privacy and diagnostics
+
+Diagnostics must never contain:
+
+- Master passwords
+- Derived encryption keys
+- Vault keys
+- Plaintext credentials
+- TOTP seeds
+- OTP values
+- SSH private keys
+- API tokens
+- Confidential documents
+- Database passwords
+- Sensitive clipboard contents
+
+Provide safe diagnostic exports containing only necessary metadata:
+
+- Application version
+- Android version
+- Available security capabilities
+- Encryption format version
+- KDF algorithm identifier
+- Non-sensitive error codes
+- Backup compatibility status
+
+Crash reporting must be local by default.
+
+Do not automatically upload crash dumps containing sensitive process memory.
+
+## 87. Root and compromised device considerations
+
+Detect available security indicators where appropriate.
+
+Possible indicators:
+
+- Root indicators
+- Debuggable production build
+- Unexpected application signing identity
+- Suspicious runtime modification indicators
+- Unsupported device security configuration
+
+Provide clear warnings.
+
+Do not treat root detection as a reliable security boundary.
+
+Do not claim complete protection against malware, operating-system compromise, malicious keyboards, screen capture hardware or physical attacks.
+
+Do not silently destroy user data when compromise indicators are detected.
+
+Allow the user to export an encrypted backup through appropriate authenticated recovery procedures.
+
+## 88. Database architecture
+
+Use an encrypted database implementation compatible with Room, or another maintained encrypted persistence architecture.
+
+Suggested entities:
+
+- vaults
+- vault_key_metadata
+- vault_entries
+- entry_versions
+- entry_custom_fields
+- login_entries
+- login_uri_mappings
+- application_identity_mappings
+- folders
+- collections
+- collection_entry_mappings
+- tags
+- entry_tag_mappings
+- favorites
+- totp_accounts
+- hotp_accounts
+- api_credentials
+- server_credentials
+- ssh_key_records
+- database_credentials
+- environment_projects
+- environment_profiles
+- environment_variables
+- secure_notes
+- secure_attachments
+- document_metadata
+- certificate_records
+- recovery_code_groups
+- recovery_codes
+- licence_records
+- credential_reminders
+- password_health_records
+- password_history
+- autofill_rules
+- autofill_exclusions
+- trusted_applications
+- capability_grants
+- integration_access_events
+- backup_records
+- backup_verifications
+- restore_sessions
+- security_events
+- trash_records
+- encryption_migration_state
+
+The implementation must define which fields are encrypted by the database and which require additional record-level protection.
+
+Do not store plaintext secrets in an ordinary unencrypted Room database.
+
+Keep independently protected vault keys isolated.
+
+Store large encrypted attachments outside database rows.
+
+Protect SQLite WAL, temporary files and other database side files.
+
+## 89. Project folder structure
+
+Create a modular project:
+
+    ApexVault/
+    ├── app/
+    ├── build-logic/
+    ├── gradle/
+    ├── core/
+    │   ├── common/
+    │   ├── model/
+    │   ├── security/
+    │   ├── crypto/
+    │   ├── database/
+    │   ├── datastore/
+    │   ├── storage/
+    │   ├── designsystem/
+    │   ├── sdk-integration/
+    │   └── testing/
+    ├── engine/
+    │   ├── vault/
+    │   ├── keymanagement/
+    │   ├── keyderivation/
+    │   ├── session/
+    │   ├── authentication/
+    │   ├── credentials/
+    │   ├── totp/
+    │   ├── hotp/
+    │   ├── generator/
+    │   ├── passwordhealth/
+    │   ├── documents/
+    │   ├── search/
+    │   ├── backup/
+    │   ├── restoration/
+    │   ├── migration/
+    │   └── auditing/
+    ├── feature/
+    │   ├── onboarding/
+    │   ├── unlock/
+    │   ├── dashboard/
+    │   ├── vaults/
+    │   ├── credentials/
+    │   ├── folders/
+    │   ├── collections/
+    │   ├── authenticator/
+    │   ├── qrscanner/
+    │   ├── generator/
+    │   ├── securenotes/
+    │   ├── documents/
+    │   ├── developervault/
+    │   ├── sshkeys/
+    │   ├── databasecredentials/
+    │   ├── environmentvariables/
+    │   ├── certificates/
+    │   ├── passwordhealth/
+    │   ├── securitycenter/
+    │   ├── autofillsettings/
+    │   ├── integrations/
+    │   ├── backup/
+    │   ├── restore/
+    │   ├── importexport/
+    │   ├── audit/
+    │   ├── trash/
+    │   └── settings/
+    ├── providers/
+    │   ├── autofill/
+    │   ├── credentialmanager/
+    │   ├── importers/
+    │   ├── exporters/
+    │   └── optional-sync/
+    ├── integrations/
+    │   ├── apex/
+    │   ├── devkit/
+    │   └── automate/
+    ├── services/
+    ├── integration-tests/
+    ├── security-tests/
+    ├── benchmarks/
+    ├── docs/
+    └── .github/workflows/
+
+Implement modules progressively.
+
+Avoid creating empty placeholder modules.
+
+## 90. Professional design system
+
+Use a premium security-oriented AMOLED interface.
+
+Default palette:
+
+- Background: #080C14
+- Surface: #0F172A
+- Elevated surface: #111827
+- Secondary surface: #1E293B
+- Primary accent: #00D9FF
+- Security accent: #22C55E
+- Secondary accent: #7C3AED
+- Warning: #F59E0B
+- Error: #EF4444
+- Primary text: #F8FAFC
+- Secondary text: #94A3B8
+- Border: #243244
+
+Typography:
+
+- Inter or Roboto
+- JetBrains Mono for OTPs, usernames, tokens and technical information
+
+Provide:
+
+- Apex Cyber Blue
+- Midnight AMOLED
+- Matrix Green
+- VS Code Dark
+- Emerald Security
+- Royal Gold
+- Dracula
+- Nord
+- Tokyo Night
+- Material You
+- Professional Light
+- Custom theme
+
+Use accessible contrast.
+
+Do not allow imported themes to make sensitive confirmation messages invisible.
+
+Never execute scripts embedded in imported themes.
+
+## 91. Required application screens
+
+Implement progressively:
+
+1. Splash screen
+2. Welcome
+3. Create vault
+4. Master password setup
+5. Recovery configuration
+6. Biometric setup
+7. Vault unlock
+8. Vault dashboard
+9. Vault selector
+10. Create additional vault
+11. Entry list
+12. Entry details
+13. Add entry
+14. Edit entry
+15. Custom field editor
+16. Folder list
+17. Folder editor
+18. Collections
+19. Tags
+20. Favorites
+21. Vault search
+22. Login details
+23. Password history
+24. Authenticator dashboard
+25. Add TOTP account
+26. Add HOTP account
+27. QR scanner
+28. QR image importer
+29. Authenticator account editor
+30. Authenticator migration
+31. Authenticator export
+32. Password generator
+33. Passphrase generator
+34. Token generator
+35. Password strength analyzer
+36. Password health dashboard
+37. Password reuse report
+38. Optional breach-check settings
+39. Secure notes
+40. Secure note editor
+41. Secure documents
+42. Document importer
+43. Secure document viewer
+44. Developer Vault
+45. API credentials
+46. JWT credentials
+47. Server credentials
+48. SSH key manager
+49. Database credentials
+50. Hosting credentials
+51. Environment manager
+52. Environment variable editor
+53. Certificate manager
+54. Software licences
+55. Recovery codes
+56. Payment card records
+57. Identity records
+58. Client credentials
+59. Expiration reminders
+60. Autofill settings
+61. Autofill credential selector
+62. Autofill save confirmation
+63. Domain association manager
+64. Credential provider settings
+65. Security Center
+66. Security audit history
+67. Application integrations
+68. Capability permissions
+69. Temporary access grants
+70. Backup dashboard
+71. Create encrypted backup
+72. Backup history
+73. Backup verification
+74. Restore backup
+75. Restore preview
+76. Import credentials
+77. Import field mapping
+78. Export credentials
+79. Trash
+80. Master password change
+81. Key rotation
+82. Auto-lock settings
+83. Clipboard settings
+84. Screen privacy settings
+85. Authentication settings
+86. Theme gallery
+87. Theme editor
+88. Device security diagnostics
+89. General settings
+90. About application
+
+Do not create nonfunctional placeholder screens.
+
+## 92. Security threat model
+
+Create a formal threat model using STRIDE or an equivalent structured approach.
+
+Include:
+
+- Stolen locked device
+- Stolen unlocked device
+- Offline brute-force attack
+- Master password compromise
+- Malicious installed application
+- Autofill phishing
+- Domain impersonation
+- Application identity impersonation
+- Forged IPC requests
+- Unauthorized credential access
+- Compromised backup
+- Backup rollback
+- Malicious backup file
+- Weak KDF configuration
+- Nonce reuse
+- Encryption key leakage
+- Biometric bypass
+- Clipboard leakage
+- Screenshot leakage
+- Keyboard leakage
+- Memory exposure
+- Plaintext temporary files
+- Database side-file leakage
+- Malicious document parsing
+- Import parser attacks
+- Dependency supply-chain compromise
+- Device compromise
+- Recovery mechanism abuse
+
+Document for every threat:
+
+- Protected asset
+- Trust boundary
+- Attack scenario
+- Impact
+- Existing mitigation
+- Additional mitigation
+- Residual risk
+- Verification test
+
+## 93. Automated security tests
+
+Implement tests for:
+
+- Argon2id official test vectors
+- AES-GCM official test vectors
+- Unique nonce handling
+- Wrong master password
+- Wrong backup password
+- Modified ciphertext
+- Modified authentication tag
+- Record substitution
+- Truncated encrypted documents
+- Reordered encrypted chunks
+- Key wrapping and unwrapping
+- Key rotation
+- Interrupted key migration
+- Biometric key invalidation
+- Vault lock transitions
+- Unauthorized credential access
+- Malicious Autofill requests
+- Lookalike domains
+- Forged application identities
+- Unauthorized IPC callers
+- Expired access grants
+- Malicious import files
+- Oversized KDF parameters
+- Archive traversal
+- Sensitive logging
+- Plaintext cache detection
+
+Use synthetic test credentials only.
+
+Do not run security tests using the user's real passwords.
+
+## 94. Authenticator tests
+
+Verify:
+
+- RFC 6238 TOTP vectors
+- RFC 4226 HOTP vectors
+- SHA-1 support
+- SHA-256 support
+- SHA-512 support
+- Six-digit and eight-digit output
+- Leading zeros
+- Time-step rollover
+- UTC timestamp calculations
+- Configurable periods
+- Counter persistence
+- Invalid Base32 inputs
+- Invalid QR payloads
+- Unsupported algorithms
+- Process recreation
+- Device time changes
+- Migration import compatibility
+
+TOTP generation must remain functional without internet access.
+
+Provide time-drift guidance when services reject otherwise correctly configured codes.
+
+## 95. Backup and migration tests
+
+Test:
+
+- Backup creation
+- Backup integrity verification
+- Restore on same device
+- Restore on another device
+- Restore after reinstall
+- Wrong backup password
+- Truncated backup
+- Modified manifest
+- Large attachment restoration
+- Selective restore
+- Duplicate detection
+- Database schema migration
+- Interrupted restore
+- Insufficient storage
+- Keystore key invalidation
+- Original vault preservation after failure
+
+Require a successful physical-device restore test before marking encrypted backups production-ready.
+
+## 96. Performance requirements
+
+Optimize for OnePlus Nord CE 2 and similar Android devices.
+
+Implement:
+
+- Lazy module initialization
+- Efficient encrypted database queries
+- Paginated entry lists
+- Memory-only temporary search indexes where suitable
+- Bounded attachment processing
+- Streaming encryption
+- Efficient OTP countdown updates
+- Asynchronous key derivation
+- Background-safe cancellation
+- Minimal decrypted data retention
+
+Benchmark:
+
+- Vault unlock duration
+- Search duration
+- Entry retrieval
+- Large-file encryption
+- Backup creation
+- Backup restoration
+- OTP screen rendering
+- Autofill response latency
+- Memory usage
+
+Do not reduce cryptographic security merely to achieve faster unlock times.
+
+## 97. Continuous integration and release security
+
+Create GitHub Actions workflows for:
+
+- Gradle build
+- Unit tests
+- Android Lint
+- Static analysis
+- Dependency verification
+- Vulnerability scanning
+- Secret scanning
+- Instrumentation tests where available
+- Release artifact generation
+- Software Bill of Materials
+- Documentation validation
+
+Protect signing keys.
+
+Keep debug and release configurations separate.
+
+Disable debuggable production builds.
+
+Review final Android backup rules.
+
+Exclude vault data and device-bound encryption material from ordinary Android automatic backups unless a reviewed explicit mechanism supports them.
+
+Document dependency licences.
+
+Do not commit test secrets that could be mistaken for production credentials.
+
+## 98. Implementation roadmap
+
+### Phase 0 – Security architecture
+
+- Inspect Apex Core SDK
+- Define threat model
+- Select cryptographic libraries
+- Define key hierarchy
+- Define encrypted storage format
+- Define authentication state machine
+- Define backup recovery architecture
+- Create test vectors and security acceptance criteria
+
+### Phase 1 – Core encrypted vault
+
+- Master password setup
+- Argon2id key derivation
+- Vault encryption
+- Encrypted database
+- Lock and unlock
+- Biometric unlock
+- Login credential CRUD
+- Folders
+- Search
+- Auto-lock
+
+### Phase 2 – Portable backup and recovery
+
+- Encrypted backups
+- Backup verification
+- Restore
+- Cross-device restoration
+- Master password change
+- Recovery documentation
+
+### Phase 3 – Authenticator
+
+- TOTP
+- HOTP
+- QR scanning
+- Authenticator account management
+- Migration import
+- Encrypted authenticator export
+- Official test-vector verification
+
+### Phase 4 – Password generator and health
+
+- Password generator
+- Passphrase generator
+- Secure random token generator
+- Password strength evaluation
+- Password reuse analysis
+- Password health dashboard
+- Secure clipboard
+
+### Phase 5 – Autofill
+
+- Android AutofillService
+- Identity verification
+- Credential selection
+- Save credentials
+- Update credentials
+- Autofill exclusions
+- Inline suggestions where supported
+
+### Phase 6 – Secure documents
+
+- Secure notes
+- Encrypted attachments
+- Large-file encryption
+- Document viewer
+- Secure import and export
+- Trash and restoration
+
+### Phase 7 – Developer Vault
+
+- API keys
+- SSH keys
+- VPS credentials
+- Database credentials
+- Environment variables
+- Certificates
+- Client credentials
+- Recovery codes
+- Software licences
+
+### Phase 8 – Apex integrations
+
+- Secure IPC
+- Verified application identity
+- Capability permissions
+- Apex DevKit
+- Apex Automate
+- Apex Launcher
+- Apex Control Center
+- Apex Backup
+
+### Phase 9 – Advanced security features
+
+- Multiple independently encrypted vaults
+- Key rotation
+- Optional breach checking
+- Credential Manager provider
+- Optional passkey provider
+- Encrypted sharing
+- Optional encrypted synchronization
+
+### Phase 10 – Production hardening
+
+- Independent security review
+- Cryptographic review
+- Autofill security testing
+- Physical-device testing
+- Backup recovery testing
+- Dependency audit
+- Performance optimization
+- Accessibility testing
+- Release signing
+- APK and AAB generation
+
+Build and test after every phase.
+
+Do not use real high-value credentials during experimental development.
+
+## 99. Mandatory implementation rules
+
+1. Build a real native Android password manager.
+2. Keep the initial application fully offline.
+3. Use maintained cryptographic libraries.
+4. Do not implement custom cryptographic algorithms.
+5. Never store the master password in plaintext.
+6. Never hardcode encryption keys.
+7. Use authenticated encryption.
+8. Prevent nonce reuse.
+9. Use secure random generation.
+10. Use a reviewed key hierarchy.
+11. Protect database contents and side files.
+12. Encrypt TOTP seeds.
+13. Implement real RFC-compatible OTP generation.
+14. Never fabricate OTP codes.
+15. Use genuine Android AutofillService.
+16. Verify Autofill destination identity.
+17. Never use unrestricted Accessibility-based password filling.
+18. Require authentication for sensitive operations.
+19. Do not expose raw secrets through unrestricted IPC.
+20. Do not allow Apex Automate to bypass authentication.
+21. Do not allow remote vault unlocking.
+22. Protect clipboard contents where supported.
+23. Protect sensitive screens.
+24. Do not log plaintext credentials.
+25. Do not upload private data automatically.
+26. Do not require a paid backend.
+27. Do not require Firebase.
+28. Do not include advertising or tracking.
+29. Preserve existing encrypted data during migrations.
+30. Verify backups before reporting success.
+31. Test restoration on another device.
+32. Never silently delete the only valid backup.
+33. Document unrecoverable-password scenarios.
+34. Do not claim complete protection on compromised devices.
+35. Require explicit approval for plaintext exports.
+36. Validate imported files.
+37. Bound resource consumption.
+38. Implement real security tests.
+39. Document unsupported functionality.
+40. Do not mark the application production-secure before independent review.
+
+## 100. Expected deliverables
+
+Generate:
+
+- Complete Android Studio project
+- Modular Kotlin source code
+- Jetpack Compose interface
+- Vault cryptography engine
+- Key management architecture
+- Master password authentication
+- Biometric authentication
+- Encrypted database
+- Credential manager
+- TOTP authenticator
+- HOTP authenticator
+- QR enrollment
+- Password generator
+- Passphrase generator
+- Secure token generator
+- Password health dashboard
+- Android AutofillService
+- Optional Credential Manager provider
+- Secure notes
+- Secure document vault
+- Developer credential manager
+- SSH key manager
+- API key manager
+- Database credential manager
+- Environment variable manager
+- Encrypted backup engine
+- Cross-device restore engine
+- Import and export framework
+- Secure Apex IPC integration
+- Security Center
+- Audit history
+- Database migrations
+- Unit tests
+- Cryptographic tests
+- Instrumentation tests
+- Security tests
+- Performance benchmarks
+- GitHub Actions workflows
+- README
+- Security threat model
+- Key management documentation
+- Backup format specification
+- Autofill security documentation
+- Privacy documentation
+- Recovery instructions
+- APK build instructions
+- AAB build instructions
+
+## 101. Required initial planning output
+
+Before implementation, generate:
+
+1. Complete system architecture.
+2. Apex Core SDK security assessment.
+3. Module dependency graph.
+4. Cryptographic key hierarchy.
+5. Cryptographic algorithm selection.
+6. Key derivation configuration strategy.
+7. Master password authentication architecture.
+8. Biometric key wrapping architecture.
+9. Vault session state machine.
+10. Encrypted database architecture.
+11. Record encryption format.
+12. Large-file encryption format.
+13. Backup container specification.
+14. Cross-device recovery architecture.
+15. Master password change strategy.
+16. Key rotation strategy.
+17. TOTP and HOTP implementation plan.
+18. Android Autofill architecture.
+19. Autofill phishing prevention strategy.
+20. Credential Manager compatibility matrix.
+21. Passkey feasibility assessment.
+22. Secure clipboard architecture.
+23. IPC authorization model.
+24. Developer secret access policy.
+25. Database ER diagram.
+26. Android permission matrix.
+27. Privacy data inventory.
+28. Security threat model.
+29. Dependency security assessment.
+30. Security testing strategy.
+31. Navigation graph.
+32. Screen responsibility matrix.
+33. Performance benchmarking plan.
+34. Implementation roadmap.
+35. Acceptance criteria for every phase.
+
+After completing the architecture, implement Phase 0 and Phase 1.
+
+Run Gradle builds, lint and available automated tests.
+
+Report:
+
+- Files created
+- Files modified
+- SDK modules reused
+- Cryptographic libraries selected
+- Architectural decisions
+- Build results
+- Security test results
+- Working functionality
+- Unsupported functionality
+- Known security limitations
+- Remaining implementation tasks
+
+Maintain a persistent implementation checklist.
+
+Do not attempt to implement the entire application in one uncontrolled generation.
+
+The final application must become a secure, independently reviewable, offline-first password manager, authenticator and confidential developer credential vault for the entire Apex ecosystem.

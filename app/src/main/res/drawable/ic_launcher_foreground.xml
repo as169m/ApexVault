@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Armored Vault Shield -->
+    <path
+        android:fillColor="#00D9FF"
+        android:pathData="M54,23 L78,32.5 L78,55.5 C78,70.5 67.5,81.8 54,86 C40.5,81.8 30,70.5 30,55.5 L30,32.5 Z" />
+    <!-- Inner Obsidian Core -->
+    <path
+        android:fillColor="#0B1324"
+        android:pathData="M54,28.5 L72.5,35.8 L72.5,55 C72.5,67 64.2,76.2 54,79.8 C43.8,76.2 35.5,67 35.5,55 L35.5,35.8 Z" />
+    <!-- Vault Keyhole Ring & Security Pin -->
+    <path
+        android:fillColor="#00D9FF"
+        android:pathData="M54,41 C48.48,41 44,45.48 44,51 C44,54.82 46.15,58.14 49.3,59.82 L47.2,70.5 L60.8,70.5 L58.7,59.82 C61.85,58.14 64,54.82 64,51 C64,45.48 59.52,41 54,41 Z" />
+    <!-- Precision Inner Core Accent -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M54,47 A4,4 0 1,0 54,55 A4,4 0 1,0 54,47 Z" />
+</vector>
